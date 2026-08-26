@@ -93,6 +93,7 @@ export default function RootLayout() {
             <Stack.Screen name="onboarding" options={{ presentation: "fullScreenModal" }} />
             <Stack.Screen name="playlist-setup" options={{ presentation: "modal" }} />
             <Stack.Screen name="player" options={{ presentation: "modal" }} />
+            <Stack.Screen name="add-by-link" options={{ presentation: "modal" }} />
           </Stack>
           <StatusBar style="dark" />
           </FocusReelProvider>

@@ -13,3 +13,9 @@
 - [x] Generate FocusReel launcher branding and update mobile configuration.
 - [x] Add deterministic tests for habit state logic and verify type checking.
 - [ ] Review completed work, save the first project checkpoint, and deliver the project.
+- [x] Rename all user-facing FocusReel branding to Youtopia and retain the established Android package identifier unless an already-wired identifier requires preservation.
+- [x] Extract and apply the supplied Youtopia mark, wordmark, spinner, and reward-state brand assets across the mobile interface and Android icon configuration.
+- [x] Add dashboard-level Add by Link intake with YouTube URL parsing, metadata preview, pool selection, and local persistence.
+- [x] Add Firebase Android configuration placeholders, security rules, and explicit Credential Manager/YouTube authorization implementation guidance pending user credentials.
+- [ ] Validate the updated project, create a named Git branch, and push the implementation to the user’s Youtopia repository.
+- [ ] Save and deliver the Youtopia update checkpoint.

@@ -5,6 +5,7 @@ node_modules/
 
 # Expo
 .expo/
+android/app/google-services.json
 dist/
 web-build/
 expo-env.d.ts
@@ -38,9 +39,8 @@ yarn-error.*
 
 app-example
 
-# generated native folders
+# Generated iOS folder
 /ios
-/android
 
 # IDE
 .vscode/

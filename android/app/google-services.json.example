@@ -1,0 +1,7 @@
+{
+  "_instruction": "Download the real google-services.json from the Firebase Console for com.app.focusreel, place it beside this file as google-services.json, and never commit it.",
+  "project_info": {
+    "project_number": "REPLACE_WITH_FIREBASE_PROJECT_NUMBER",
+    "project_id": "REPLACE_WITH_FIREBASE_PROJECT_ID"
+  }
+}

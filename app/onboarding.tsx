@@ -3,6 +3,7 @@ import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { ScreenContainer } from "@/components/screen-container";
 import { Pill, PrimaryButton, focusStyles } from "@/components/focusreel/ui";
 import { useFocusReel } from "@/lib/focusreel/context";
+import { YoutopiaMark, YoutopiaWordmark } from "@/components/youtopia-brand";
 
 export default function OnboardingScreen() {
   const { setConnectionStatus } = useFocusReel();
@@ -12,7 +13,7 @@ export default function OnboardingScreen() {
   };
 
   return <ScreenContainer edges={["top", "bottom", "left", "right"]} style={styles.safe}><View style={styles.page}>
-    <View style={styles.top}><Pill label="FOCUSREEL" tone="focus" /><Text style={styles.title}>Learn first.{"\n"}Scroll later.</Text><Text style={styles.copy}>Create a smaller YouTube habit: complete intentional learning, then unlock one deliberate reward.</Text></View>
+    <View style={styles.top}><YoutopiaWordmark /><Text style={styles.title}>Learn first.{"\n"}Scroll later.</Text><Text style={styles.copy}>Create a smaller YouTube habit: complete intentional learning, then unlock one deliberate reward.</Text></View>
     <View style={styles.art}><View style={styles.ringOne} /><View style={styles.ringTwo} /><View style={styles.playOrb}><Text style={styles.playGlyph}>▶</Text></View><View style={styles.checkOrb}><Text style={styles.checkGlyph}>✓</Text></View></View>
     <View style={styles.steps}><Step number="1" text="Connect Google and approve read-only YouTube access." /><Step number="2" text="Choose one Learning playlist and one Reward playlist." /><Step number="3" text="Earn a credit by finishing the milestone you choose." /></View>
     <View style={styles.bottom}><PrimaryButton label="Connect Google to begin" icon="chevron.right" onPress={continueToSetup} /><Pressable onPress={() => router.back()} style={({ pressed }) => [styles.later, pressed && { opacity: 0.6 }]}><Text style={styles.laterText}>I’ll set this up later</Text></Pressable></View>

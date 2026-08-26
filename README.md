@@ -1,8 +1,8 @@
-# FocusReel
+# Youtopia
 
-FocusReel is a personal, Android-focused YouTube habit-correction app. It turns intentional learning into a prerequisite for leisure viewing: complete a configured learning milestone, earn one reward credit, and spend that credit on one curated video, a manual YouTube search, or a manually refreshed subscription digest.
+Youtopia is a personal, Android-focused YouTube habit-correction app. It turns intentional learning into a prerequisite for leisure viewing: complete a configured learning milestone, earn one reward credit, and spend that credit on one curated video, a manual YouTube search, or a manually refreshed subscription digest.
 
-The delivered project is an **interactive Expo/React Native implementation** because the managed mobile environment provides an Expo SDK scaffold. It implements the product UI, local persistence, tested milestone state machine, gated reward flows, an Android `WebView` IFrame-player surface, and Android release automation. The original brief’s literal **Kotlin + XML, Room, Credential Manager, Google Authorization Client, Firebase Auth, and Firestore** wiring remains a documented native hand-off because it requires the owner’s Google Cloud/Firebase projects and is not available in the provided scaffold.
+The delivered project is an **interactive Expo/React Native implementation** with a native Android hand-off layer. It implements the product UI, local persistence, tested milestone state machine, gated reward flows, an Android `WebView` IFrame-player surface, Android release automation, Firebase dependencies, a Kotlin Credential Manager gateway, a Google Authorization Client YouTube-scope flow, and UID-scoped Firestore rules. The live Firebase connection remains disabled until the owner adds the real configuration file and Web OAuth client ID.
 
 > **Important:** The Guided Preview is deliberately self-contained. It does not access a Google account or issue YouTube API calls. Real authentication, import, search, subscriptions, and Firebase backup remain unavailable until the owner completes the credentials and native integration listed below.
 
@@ -28,17 +28,17 @@ Install dependencies with `pnpm install`, launch the development environment wit
 | `pnpm test` | Tests completion, daily-cap, and reward-credit logic. |
 | `npx expo prebuild --platform android --no-install` | Regenerates the Android project; the signing plugin reapplies the CI signing block. |
 
-## Native Android and Firebase completion plan
+## Firebase and native Android completion
 
-The following work is required before treating the app as a live personal-use build. It is intentionally not simulated as completed in the application.
+The repository includes `android/app/google-services.json.example`, `YoutopiaFirebaseGateway.kt`, and `firestore.rules`. The following owner actions are still required before treating the app as a live personal-use build.
 
 | Priority | Required work | Owner input or account setup |
 | --- | --- | --- |
-| 1 | Add a native Android app in Firebase for the configured package ID, then add `google-services.json` to `android/app/`. Enable only Google as an Authentication provider and create Firestore rules scoped to the signed-in user. | Firebase project access. |
-| 2 | Replace the connection-state shell with Credential Manager `GetGoogleIdOption`, exchange the Google identity credential through Firebase Authentication, and use Google Authorization Client to request the incremental `youtube.readonly` scope. | Google Cloud OAuth client IDs, consent screen in Testing mode, and the owner added as a test user. |
-| 3 | Store short-lived OAuth credentials using Android Keystore-backed storage. Keep sensitive tokens out of Room and Firestore; mirror domain records to `/users/{uid}/...` after local writes and on lifecycle boundaries. | OAuth client configuration and Firebase UID. |
-| 4 | Implement a Room database that maps the domain types in `lib/focusreel/types.ts` to `LearningVideo`, `RewardPlaylistVideo`, `SubscriptionFeedItem`, `RewardWatchLog`, `Playlist`, `RewardState`, and `RewardConfig` tables. | No additional hosted database is required. |
-| 5 | Use the OAuth access token directly with YouTube Data API v3 for manual playlist import, search, and digest refresh. Keep `search.list` explicit and debounced because it consumes substantially more quota units than playlist listing. | YouTube Data API enabled in the same Google Cloud project. |
+| 1 | Register the existing Android package `com.app.focusreel` in Firebase, download the real file as `android/app/google-services.json`, and enable Google as the only Authentication provider. | Firebase project access. |
+| 2 | Replace the value in `android/app/src/main/res/values/youtopia_firebase.xml` with the **Web OAuth client ID** shown in Firebase Authentication → Google → Web SDK configuration. The code rejects Android client IDs deliberately. | Firebase Web OAuth client ID. |
+| 3 | Add both debug and release SHA-1 fingerprints to Firebase, enable YouTube Data API v3 in the linked Google Cloud project, and add the owner as a Testing-mode consent-screen user. | Firebase and Google Cloud console access. |
+| 4 | Connect the existing mobile state provider to `YoutopiaFirebaseGateway.writeState` and `readState`, which deliberately limit every document to `/users/{uid}/...`; deploy `firestore.rules` before the first sync. | Firebase deployment access. |
+| 5 | Use the direct, short-lived-token `YoutopiaYouTubeDataClient` for manual playlist import, search, digest refresh, and Add by Link metadata fetches. Keep `search.list` explicit and debounced; each network request must start from a user action. | YouTube authorization grant. |
 | 6 | Validate the IFrame bridge over pause, resume, app-close, seeking, completed-video replay, and end-screen behavior. YouTube cannot fully suppress end-screen overlays, so retain the current `rel=0` and no-autoplay guardrails. | A physical Android device and an account with eligible YouTube playlists. |
 
 Firebase recommends enabling Google Sign-In through the Firebase Authentication console, and YouTube Data API authorization supports standard Google OAuth scope consent. The player configuration uses documented IFrame parameters and should be treated as an intentionally partial mitigation for end screens, not a bypass. [1] [2] [3]
@@ -68,7 +68,7 @@ After adding the secrets, create and push a tag such as `v1.0.0`. To sideload th
 
 ## Deferred Phase 2
 
-The soft YouTube-app nudge described in the original brief is intentionally deferred. A native Android module can provide the `UsageStatsManager` permission deep link, user-controlled settings toggle, and low-frequency foreground service. It should remain notification-only; FocusReel must not attempt to force-close YouTube, use overlays, access an Accessibility Service, or download media.
+The soft YouTube-app nudge described in the original brief is intentionally deferred. A native Android module can provide the `UsageStatsManager` permission deep link, user-controlled settings toggle, and low-frequency foreground service. It should remain notification-only; Youtopia must not attempt to force-close YouTube, use overlays, access an Accessibility Service, or download media.
 
 ## References
 

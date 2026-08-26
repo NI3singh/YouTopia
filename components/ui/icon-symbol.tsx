@@ -35,6 +35,8 @@ const MAPPING = {
   "xmark": "close",
   "info.circle": "info",
   "slider.horizontal.3": "tune",
+  "plus": "add",
+  "link": "link",
 } as IconMapping;
 
 /**

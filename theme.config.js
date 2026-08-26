@@ -1,13 +1,13 @@
 /** @type {const} */
 const themeColors = {
-  primary: { light: '#4057D7', dark: '#8497FF' },
-  background: { light: '#F8F7F3', dark: '#17212B' },
-  surface: { light: '#FFFFFF', dark: '#23303C' },
-  foreground: { light: '#17212B', dark: '#F8F7F3' },
-  muted: { light: '#667085', dark: '#B5BECC' },
-  border: { light: '#E7E9EE', dark: '#3B4A59' },
-  success: { light: '#2E8B74', dark: '#64C3A9' },
-  warning: { light: '#E5A33B', dark: '#F6C66E' },
+  primary: { light: '#3E8FD6', dark: '#7FC4F2' },
+  background: { light: '#F6F4EF', dark: '#0A0E15' },
+  surface: { light: '#FFFFFF', dark: '#12161C' },
+  foreground: { light: '#12161C', dark: '#F0EDE6' },
+  muted: { light: '#69707E', dark: '#7C8494' },
+  border: { light: '#DEE1D8', dark: '#1B2331' },
+  success: { light: '#3E8FD6', dark: '#7FC4F2' },
+  warning: { light: '#F0B23E', dark: '#FFDA8C' },
   error: { light: '#C04545', dark: '#F08080' },
 };
 
