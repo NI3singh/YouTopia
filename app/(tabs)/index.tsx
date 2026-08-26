@@ -1,48 +1,29 @@
-import { ScrollView, Text, View, TouchableOpacity } from "react-native";
-
+import { router } from "expo-router";
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { ScreenContainer } from "@/components/screen-container";
+import { IconSymbol } from "@/components/ui/icon-symbol";
+import { EmptyState, Pill, PrimaryButton, ProgressTrack, SectionTitle, focusStyles } from "@/components/focusreel/ui";
+import { useFocusReel } from "@/lib/focusreel/context";
+import { milestoneSummary } from "@/lib/focusreel/engine";
 
-/**
- * Home Screen - NativeWind Example
- *
- * This template uses NativeWind (Tailwind CSS for React Native).
- * You can use familiar Tailwind classes directly in className props.
- *
- * Key patterns:
- * - Use `className` instead of `style` for most styling
- * - Theme colors: use tokens directly (bg-background, text-foreground, bg-primary, etc.); no dark: prefix needed
- * - Responsive: standard Tailwind breakpoints work on web
- * - Custom colors defined in tailwind.config.js
- */
 export default function HomeScreen() {
-  return (
-    <ScreenContainer className="p-6">
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-        <View className="flex-1 gap-8">
-          {/* Hero Section */}
-          <View className="items-center gap-2">
-            <Text className="text-4xl font-bold text-foreground">Welcome</Text>
-            <Text className="text-base text-muted text-center">
-              Edit app/(tabs)/index.tsx to get started
-            </Text>
-          </View>
+  const { state, hydrated } = useFocusReel();
+  const nextVideo = state.learningVideos.find((video) => !video.isCompleted) ?? null;
+  const milestone = milestoneSummary(state);
+  const rewardUnlocked = state.rewardState.rewardCreditsAvailable > 0;
+  if (!hydrated) return <ScreenContainer><View style={styles.loading}><Text style={focusStyles.subtitle}>Preparing your focus plan…</Text></View></ScreenContainer>;
 
-          {/* Example Card */}
-          <View className="w-full max-w-sm self-center bg-surface rounded-2xl p-6 shadow-sm border border-border">
-            <Text className="text-lg font-semibold text-foreground mb-2">NativeWind Ready</Text>
-            <Text className="text-sm text-muted leading-relaxed">
-              Use Tailwind CSS classes directly in your React Native components.
-            </Text>
-          </View>
-
-          {/* Example Button */}
-          <View className="items-center">
-            <TouchableOpacity className="bg-primary px-6 py-3 rounded-full active:opacity-80">
-              <Text className="text-background font-semibold">Get Started</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </ScrollView>
-    </ScreenContainer>
-  );
+  return <ScreenContainer className="flex-1"><ScrollView contentContainerStyle={styles.scroll}>
+    <View style={styles.header}><View><Text style={styles.wordmark}>FocusReel</Text><Text style={styles.dateLine}>Make this watch intentional.</Text></View><Pressable accessibilityLabel="Open settings" onPress={() => router.push("/settings" as never)} style={({ pressed }) => [styles.avatar, pressed && { opacity: 0.6 }]}><IconSymbol name="gearshape.fill" size={19} color="#17212B" /></Pressable></View>
+    {!state.onboardingComplete ? <EmptyState icon="play.fill" title="Start your learning loop" body="Connect your Google account, choose two playlists, and let FocusReel make the next step clear." action={<PrimaryButton label="Set up FocusReel" icon="chevron.right" onPress={() => router.push("/onboarding")} />} /> : null}
+    {state.onboardingComplete && nextVideo ? <View style={[focusStyles.card, styles.learningCard]}><View style={styles.cardHead}><Pill label="NEXT LEARNING VIDEO" tone="focus" /><Text style={styles.percent}>{nextVideo.percentWatched}%</Text></View><View style={styles.videoRow}><Image source={{ uri: nextVideo.thumbnailUrl }} style={styles.heroImage} /><View style={styles.videoCopy}><Text style={styles.videoTitle} numberOfLines={3}>{nextVideo.title}</Text><Text style={focusStyles.small}>{Math.round(nextVideo.durationSeconds / 60)} min in your Learning playlist</Text></View></View><ProgressTrack value={nextVideo.percentWatched} /><PrimaryButton label={nextVideo.watchedSeconds > 0 ? "Continue learning" : "Start learning"} icon="play.fill" onPress={() => router.push({ pathname: "/player" as never, params: { videoId: nextVideo.id, mode: "learning" } })} /></View> : null}
+    {state.onboardingComplete && !nextVideo ? <EmptyState icon="checkmark.circle.fill" title={state.learningVideos.length ? "Learning list complete" : "Your learning list is ready for import"} body={state.learningVideos.length ? "You completed every video currently in your Learning playlist. Refresh when you add another one." : "Choose a Learning playlist, then use the manual refresh action to bring in video metadata."} action={<PrimaryButton label={state.learningVideos.length ? "Open Settings" : "Choose playlists"} icon="chevron.right" onPress={() => router.push((state.learningVideos.length ? "/settings" : "/playlist-setup") as never)} />} /> : null}
+    <View style={[focusStyles.card, styles.milestoneCard]}><SectionTitle eyebrow="Reward progress" title={milestone.dailyCapReached ? "Daily credit cap reached" : `${milestone.current} of ${milestone.target} ${milestone.unit}`} action={<Pill label={`${state.rewardState.rewardCreditsGrantedToday}/${state.config.dailyCreditCap} TODAY`} tone="neutral" />} /><Text style={[focusStyles.body, styles.milestoneBody]}>{milestone.dailyCapReached ? "Your next credit becomes available after the local-day rollover." : `Complete ${Math.max(0, milestone.target - milestone.current)} more ${milestone.unit} to earn one reward credit.`}</Text><ProgressTrack value={milestone.percentage} color="#4057D7" /></View>
+    <View style={[focusStyles.card, rewardUnlocked ? styles.rewardCard : styles.rewardLocked]}><View style={styles.rewardTop}><View style={styles.rewardIcon}><IconSymbol name={rewardUnlocked ? "gift.fill" : "lock.fill"} size={20} color={rewardUnlocked ? "#A76209" : "#667085"} /></View><View style={styles.rewardCopy}><Text style={styles.rewardTitle}>{rewardUnlocked ? `${state.rewardState.rewardCreditsAvailable} reward ${state.rewardState.rewardCreditsAvailable === 1 ? "credit" : "credits"} ready` : "Reward Menu locked"}</Text><Text style={focusStyles.body}>{rewardUnlocked ? "Choose exactly one intentional break." : "Finish your next milestone to unlock a choice."}</Text></View></View><PrimaryButton label={rewardUnlocked ? "Open Reward Menu" : "Reward Menu locked"} icon={rewardUnlocked ? "chevron.right" : undefined} tone="reward" disabled={!rewardUnlocked} onPress={() => router.push("/rewards" as never)} /></View>
+    <View style={styles.syncLine}><IconSymbol name="arrow.clockwise" size={14} color="#667085" /><Text style={focusStyles.small}>{state.lastFirestoreSyncAt ? `Last backed up ${new Date(state.lastFirestoreSyncAt).toLocaleDateString()}` : "Local progress stays on this device until Firebase sync is configured."}</Text></View>
+  </ScrollView></ScreenContainer>;
 }
+
+const styles = StyleSheet.create({
+  scroll: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 32, gap: 18 }, header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: 5 }, wordmark: { color: "#17212B", fontSize: 23, lineHeight: 28, fontWeight: "900", letterSpacing: -0.6 }, dateLine: { color: "#667085", fontSize: 13, marginTop: 2 }, avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E7E9EE", justifyContent: "center", alignItems: "center" }, loading: { flex: 1, alignItems: "center", justifyContent: "center" }, learningCard: { gap: 16 }, cardHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" }, percent: { color: "#4057D7", fontSize: 13, fontWeight: "900" }, videoRow: { flexDirection: "row", gap: 14 }, heroImage: { width: 102, height: 76, borderRadius: 14, backgroundColor: "#E7E9EE" }, videoCopy: { flex: 1, gap: 6 }, videoTitle: { color: "#17212B", fontSize: 17, lineHeight: 22, fontWeight: "800", letterSpacing: -0.1 }, milestoneCard: { gap: 13 }, milestoneBody: { marginTop: -5 }, rewardCard: { gap: 17, backgroundColor: "#FFF7E8", borderColor: "#F1D296" }, rewardLocked: { gap: 17, backgroundColor: "#F1F2F5" }, rewardTop: { flexDirection: "row", gap: 13, alignItems: "center" }, rewardIcon: { height: 42, width: 42, borderRadius: 21, backgroundColor: "#FFF2D7", alignItems: "center", justifyContent: "center" }, rewardCopy: { flex: 1, gap: 3 }, rewardTitle: { color: "#17212B", fontSize: 16, lineHeight: 21, fontWeight: "800" }, syncLine: { flexDirection: "row", gap: 7, alignItems: "center", paddingHorizontal: 4 },
+});
