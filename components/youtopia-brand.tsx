@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Animated, Easing, StyleSheet, Text, View, type ViewStyle } from "react-native";
-import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop, Text as SvgText } from "react-native-svg";
+import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 
 const AnimatedView = Animated.createAnimatedComponent(View);
 
@@ -20,10 +20,9 @@ export function YoutopiaMark({ size = 48, dimmed = false }: { size?: number; dim
 }
 
 export function YoutopiaWordmark({ size = 30, compact = false }: { size?: number; compact?: boolean }) {
-  const width = compact ? 152 : 188;
   const iconSize = compact ? 31 : 40;
   const textSize = compact ? 22 : size;
-  return <View style={styles.wordmark}><YoutopiaMark size={iconSize} /><Svg width={width - iconSize - 8} height={Math.max(38, textSize + 10)} viewBox="0 0 142 44"><Defs><LinearGradient id="youtopia-word-gradient" x1="55" y1="8" x2="132" y2="38" gradientUnits="userSpaceOnUse"><Stop stopColor="#3E8FD6" /><Stop offset="1" stopColor="#B87F1E" /></LinearGradient></Defs><SvgText x="1" y="32" fill="#17212B" fontSize={textSize} fontWeight="800" letterSpacing="-1">You</SvgText><SvgText x="52" y="32" fill="url(#youtopia-word-gradient)" fontSize={textSize} fontWeight="800" fontStyle="italic" letterSpacing="-1">topia</SvgText></Svg>;</View>;
+  return <View style={styles.wordmark}><YoutopiaMark size={iconSize} /><View style={styles.wordmarkText}><Text style={[styles.you, { fontSize: textSize, lineHeight: textSize + 4 }]}>You</Text><Text style={[styles.topia, { fontSize: textSize, lineHeight: textSize + 4 }]}>topia</Text></View></View>;
 }
 
 export function YoutopiaSpinner({ size = 24, color = "#17212B" }: { size?: number; color?: string }) {
@@ -47,6 +46,9 @@ export function YoutopiaRewardState({ unlocked, label }: { unlocked: boolean; la
 
 const styles = StyleSheet.create({
   wordmark: { flexDirection: "row", alignItems: "center", gap: 8 },
+  wordmarkText: { flexDirection: "row", alignItems: "baseline" },
+  you: { color: "#12161C", fontWeight: "900", letterSpacing: -1.1 },
+  topia: { color: "#3E8FD6", fontWeight: "900", fontStyle: "italic", letterSpacing: -1.1 },
   rewardState: { flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 99, paddingHorizontal: 8, paddingVertical: 5, backgroundColor: "#EEF0F4" },
   rewardOpen: { backgroundColor: "#FFF2D7" },
   rewardClosed: { backgroundColor: "#EEF0F4" },

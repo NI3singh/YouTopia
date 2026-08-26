@@ -19,3 +19,4 @@
 - [x] Add Firebase Android configuration placeholders, security rules, and explicit Credential Manager/YouTube authorization implementation guidance pending user credentials.
 - [x] Validate the updated project, create a named Git branch, and push the implementation to the user’s Youtopia repository.
 - [ ] Save and deliver the Youtopia update checkpoint.
+- [x] Correct the in-app Youtopia wordmark rendering so the supplied lockup is fully legible at toolbar scale.
